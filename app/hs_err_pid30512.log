@@ -1,0 +1,287 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 123731968 bytes. Error detail: G1 virtual space
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   This process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Unscaled Compressed Oops mode in which the Java heap is
+#     placed in the first 4GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 4GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_windows.cpp:3785), pid=30512, tid=13048
+#
+# JRE version:  (25.0.4) (build )
+# Java VM: OpenJDK 64-Bit Server VM (25.0.4+-16339643-b508.27, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, windows-amd64)
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Djava.awt.headless=true -Djava.library.path=C:\Program Files\Android\Android Studio1\jbr\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\Python314\Scripts\;C:\Python314\;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\ProgramData\chocolatey\bin;C:\Program Files\nodejs\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\WSL\;C:\Users\wimmi\AppData\Local\Microsoft\WindowsApps;C:\Users\wimmi\.dotnet\tools;C:\Users\wimmi\AppData\Local\PowerToys\DSCModules\;C:\Users\wimmi\AppData\Roaming\npm;;C:\Users\wimmi\.lmstudio\bin;.;C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\src\testDebug\jniLibs;C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\src\test\jniLibs -Dorg.gradle.internal.worker.tmpdir=C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\build\tmp\testDebugUnitTest\work --add-opens=java.base/java.io=ALL-UNNAMED -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant -ea worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 2'
+
+Host: AMD Ryzen 5 8540U w/ Radeon 740M Graphics      , 12 cores, 7G,  Windows 11 , 64 bit Build 26100 (10.0.26100.9278)
+Time: Tue Dec  8 23:08:14 2026 Pacific Standard Time elapsed time: 0.024306 seconds (0d 0h 0m 0s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x0000023258353c60):  JavaThread "Unknown thread" [_thread_in_vm, id=13048, stack(0x0000006445800000,0x0000006445900000) (1024K)]
+
+Stack: [0x0000006445800000,0x0000006445900000]
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [jvm.dll+0x7c04b9]  (no source info available)
+V  [jvm.dll+0x78a2ad]  (no source info available)
+V  [jvm.dll+0xa10e4f]  (no source info available)
+V  [jvm.dll+0xa134d4]  (no source info available)
+V  [jvm.dll+0xa13bd3]  (no source info available)
+V  [jvm.dll+0x30aaf6]  (no source info available)
+V  [jvm.dll+0x7bc595]  (no source info available)
+V  [jvm.dll+0x7aefd7]  (no source info available)
+V  [jvm.dll+0x3ff5bb]  (no source info available)
+V  [jvm.dll+0x407776]  (no source info available)
+V  [jvm.dll+0x3f3c26]  (no source info available)
+V  [jvm.dll+0x3f3f08]  (no source info available)
+V  [jvm.dll+0x3c9192]  (no source info available)
+V  [jvm.dll+0x3c9fae]  (no source info available)
+V  [jvm.dll+0x9d5c8f]  (no source info available)
+V  [jvm.dll+0x465b12]  (no source info available)
+V  [jvm.dll+0x9b9a92]  (no source info available)
+V  [jvm.dll+0x50885e]  (no source info available)
+V  [jvm.dll+0x50a0e1]  (no source info available)
+C  [jli.dll+0x5401]  (no source info available)
+C  [ucrtbase.dll+0x2cd30]  (no source info available)
+C  [KERNEL32.DLL+0x2ccb7]  (no source info available)
+C  [ntdll.dll+0xacaec]  (no source info available)
+
+Lock stack of current Java thread (top to bottom):
+
+
+---------------  P R O C E S S  ---------------
+
+Threads class SMR info:
+_java_thread_list=0x00007fff0e394c08, length=0, elements={
+}
+
+Java Threads: ( => current thread )
+Total: 0
+
+Other Threads:
+  0x000002325aaa9710 WorkerThread "GC Thread#0"                     [id=22376, stack(0x0000006445900000,0x0000006445a00000) (1024K)]
+  0x000002325aab07e0 ConcurrentGCThread "G1 Main Marker"            [id=17784, stack(0x0000006445a00000,0x0000006445b00000) (1024K)]
+  0x000002325aab2b40 WorkerThread "G1 Conc#0"                       [id=14676, stack(0x0000006445b00000,0x0000006445c00000) (1024K)]
+
+[error occurred during error reporting (printing all threads), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007fff0da0e73a]
+VM state: not at safepoint (not fully initialized)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x00007fff0e41ab50] Heap_lock - owner thread: 0x0000023258353c60
+
+Heap address: 0x00000000e0000000, size: 512 MB, Compressed Oops mode: 32-bit
+
+CDS archive(s) mapped at: [0x0000000000000000-0x0000000000000000-0x0000000000000000), size 0, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 1.
+UseCompressedClassPointers 1, UseCompactObjectHeaders 0
+Narrow klass pointer bits 32, Max shift 3
+Narrow klass base: 0xffffffffffffffff, Narrow klass shift: -1
+Encoding Range: [0xffffffffffffffff - 0x000000007fffffff), (2147483648 bytes)
+Klass Range:    [0x0000000000000000 - 0x0000000000000000), (0 bytes)
+Klass ID Range:  [4294967295 - 0) (1)
+No protection zone.
+
+GC Precious Log:
+ CardTable entry size: 512
+ Card Set container configuration: InlinePtr #cards 5 size 8 Array Of Cards #cards 10 size 36 Howl #buckets 4 coarsen threshold 1843 Howl Bitmap #cards 512 size 80 coarsen threshold 460 Card regions per heap region 1 cards per card region 2048
+
+Heap:
+ garbage-first heap   total reserved 524288K, committed 0K, used 0K [0x00000000e0000000, 0x0000000100000000)
+  region size 1024K, 0 young (0K), 0 survivors (0K)
+
+Heap Regions: E=young(eden), S=young(survivor), O=old, HS=humongous(starts), HC=humongous(continues), CS=collection set, F=free, TAMS=top-at-mark-start, PB=parsable bottom
+
+Card table byte_map: [0x000002326d450000,0x000002326d550000] _byte_map_base: 0x000002326cd50000
+
+Marking Bits: (CMBitMap*) 0x000002325aaa9ea0
+ Bits: [0x000002326d550000, 0x000002326dd50000)
+
+GC Heap Usage History (0 events):
+No events
+
+Metaspace Usage History (0 events):
+No events
+
+Dll operation events (2 events):
+Event: 0.014 Attempting to load shared library C:\Program Files\Android\Android Studio1\jbr\bin\java.dll
+Event: 0.016 Loaded shared library C:\Program Files\Android\Android Studio1\jbr\bin\java.dll
+
+Deoptimization events (0 events):
+No events
+
+Classes loaded (0 events):
+No events
+
+Classes unloaded (0 events):
+No events
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (0 events):
+No events
+
+VM Operations (0 events):
+No events
+
+Memory protections (0 events):
+No events
+
+Nmethod flushes (0 events):
+No events
+
+Events (0 events):
+No events
+
+
+Dynamic libraries:
+0x00007ff7125b0000 - 0x00007ff7125ba000 	C:\Program Files\Android\Android Studio1\jbr\bin\java.exe
+0x00007fffd6a80000 - 0x00007fffd6ce7000 	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007fffd5500000 - 0x00007fffd55ca000 	C:\WINDOWS\System32\KERNEL32.DLL
+0x00007fffd3f40000 - 0x00007fffd4342000 	C:\WINDOWS\System32\KERNELBASE.dll
+0x00007fffd3d50000 - 0x00007fffd3e9c000 	C:\WINDOWS\System32\ucrtbase.dll
+0x00007fffc64a0000 - 0x00007fffc64b6000 	C:\Program Files\Android\Android Studio1\jbr\bin\jli.dll
+0x00007fffd51c0000 - 0x00007fffd538f000 	C:\WINDOWS\System32\USER32.dll
+0x00007fffba680000 - 0x00007fffba69b000 	C:\Program Files\Android\Android Studio1\jbr\bin\VCRUNTIME140.dll
+0x00007fffd4650000 - 0x00007fffd4677000 	C:\WINDOWS\System32\win32u.dll
+0x00007fffd49b0000 - 0x00007fffd49db000 	C:\WINDOWS\System32\GDI32.dll
+0x00007fffd4680000 - 0x00007fffd47a9000 	C:\WINDOWS\System32\gdi32full.dll
+0x00007fffd4410000 - 0x00007fffd44b3000 	C:\WINDOWS\System32\msvcp_win.dll
+0x00007fffc3b10000 - 0x00007fffc3da0000 	C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9278_none_3e0d1ba8e3303201\COMCTL32.dll
+0x00007fffd5110000 - 0x00007fffd51b9000 	C:\WINDOWS\System32\msvcrt.dll
+0x00007fffd61c0000 - 0x00007fffd61f1000 	C:\WINDOWS\System32\IMM32.DLL
+0x00007fffb2e90000 - 0x00007fffb2f82000 	C:\Program Files\Windhawk\Engine\1.7.3\64\windhawk.dll
+0x00007fffd5f20000 - 0x00007fffd5fdc000 	C:\WINDOWS\System32\ADVAPI32.dll
+0x00007fffd55d0000 - 0x00007fffd5679000 	C:\WINDOWS\System32\sechost.dll
+0x00007fffd6390000 - 0x00007fffd64a8000 	C:\WINDOWS\System32\RPCRT4.dll
+0x00007fffb2d40000 - 0x00007fffb2d83000 	C:\ProgramData\Windhawk\Engine\Mods\64\translucent-windows_1.8.2_616846.dll
+0x00007fffd6290000 - 0x00007fffd638b000 	C:\WINDOWS\System32\SHCORE.dll
+0x00007fffd09c0000 - 0x00007fffd0a67000 	C:\WINDOWS\SYSTEM32\UxTheme.dll
+0x00007fffd6510000 - 0x00007fffd6894000 	C:\WINDOWS\System32\combase.dll
+0x00007fffc3580000 - 0x00007fffc3588000 	C:\WINDOWS\SYSTEM32\MSIMG32.dll
+0x00007fffb2b90000 - 0x00007fffb2d39000 	C:\ProgramData\Windhawk\Engine\Mods\64\libc++.whl
+0x00007fffcf330000 - 0x00007fffcf96a000 	C:\WINDOWS\SYSTEM32\d2d1.dll
+0x00007fffb2e30000 - 0x00007fffb2e6a000 	C:\ProgramData\Windhawk\Engine\Mods\64\libunwind.whl
+0x00007fffceb00000 - 0x00007fffceb0b000 	C:\WINDOWS\SYSTEM32\VERSION.dll
+0x00007fffd0c30000 - 0x00007fffd0c5f000 	C:\WINDOWS\SYSTEM32\dwmapi.dll
+0x00007fffb1460000 - 0x00007fffb160a000 	C:\WINDOWS\SYSTEM32\dui70.dll
+0x00007fffaf940000 - 0x00007fffafc58000 	C:\WINDOWS\SYSTEM32\ExplorerFrame.dll
+0x00007fffd56a0000 - 0x00007fffd5e38000 	C:\WINDOWS\System32\SHELL32.dll
+0x00007fffd4910000 - 0x00007fffd4976000 	C:\WINDOWS\System32\SHLWAPI.dll
+0x00007fffd3af0000 - 0x00007fffd3b4e000 	C:\WINDOWS\SYSTEM32\powrprof.dll
+0x00007fffd3ad0000 - 0x00007fffd3ae5000 	C:\WINDOWS\SYSTEM32\UMPDC.dll
+0x00007fffd6090000 - 0x00007fffd6185000 	C:\WINDOWS\System32\comdlg32.dll
+0x00007fffaf770000 - 0x00007fffaf7a5000 	C:\WINDOWS\SYSTEM32\winbrand.dll
+0x00007fffce360000 - 0x00007fffce36c000 	C:\Program Files\Android\Android Studio1\jbr\bin\vcruntime140_1.dll
+0x00007fff8cd10000 - 0x00007fff8cd9d000 	C:\Program Files\Android\Android Studio1\jbr\bin\msvcp140.dll
+0x00007fff0d630000 - 0x00007fff0e511000 	C:\Program Files\Android\Android Studio1\jbr\bin\server\jvm.dll
+0x00007fffd6000000 - 0x00007fffd6080000 	C:\WINDOWS\System32\WS2_32.dll
+0x00007fffc65d0000 - 0x00007fffc6606000 	C:\WINDOWS\SYSTEM32\WINMM.dll
+0x00007fffd2960000 - 0x00007fffd297b000 	C:\WINDOWS\SYSTEM32\kernel.appcore.dll
+0x00007fffce120000 - 0x00007fffce12a000 	C:\Program Files\Android\Android Studio1\jbr\bin\jimage.dll
+0x00007fffd12c0000 - 0x00007fffd1502000 	C:\WINDOWS\SYSTEM32\DBGHELP.DLL
+0x00007fffd5e40000 - 0x00007fffd5f19000 	C:\WINDOWS\System32\OLEAUT32.dll
+0x00007fffab7b0000 - 0x00007fffab7eb000 	C:\WINDOWS\SYSTEM32\dbgcore.DLL
+0x00007fffd4350000 - 0x00007fffd43fc000 	C:\WINDOWS\System32\bcryptPrimitives.dll
+0x00007fffba380000 - 0x00007fffba39e000 	C:\Program Files\Android\Android Studio1\jbr\bin\java.dll
+0x00007fffd68a0000 - 0x00007fffd6a39000 	C:\WINDOWS\System32\ole32.dll
+
+JVMTI agents: none
+
+dbghelp: loaded successfully - version: 4.0.5 - missing functions: none
+symbol engine: initialized successfully - sym options: 0x614 - pdb path: .;C:\Program Files\Android\Android Studio1\jbr\bin;C:\WINDOWS\SYSTEM32;C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9278_none_3e0d1ba8e3303201;C:\Program Files\Windhawk\Engine\1.7.3\64;C:\ProgramData\Windhawk\Engine\Mods\64;C:\Program Files\Android\Android Studio1\jbr\bin\server
+
+VM Arguments:
+jvm_args: -Djava.awt.headless=true -Djava.library.path=C:\Program Files\Android\Android Studio1\jbr\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\Python314\Scripts\;C:\Python314\;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\ProgramData\chocolatey\bin;C:\Program Files\nodejs\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\WSL\;C:\Users\wimmi\AppData\Local\Microsoft\WindowsApps;C:\Users\wimmi\.dotnet\tools;C:\Users\wimmi\AppData\Local\PowerToys\DSCModules\;C:\Users\wimmi\AppData\Roaming\npm;;C:\Users\wimmi\.lmstudio\bin;.;C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\src\testDebug\jniLibs;C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\src\test\jniLibs -Dorg.gradle.internal.worker.tmpdir=C:\Users\wimmi\AndroidStudioProjects\PALMulator\app\build\tmp\testDebugUnitTest\work --add-opens=java.base/java.io=ALL-UNNAMED -Xmx512m -Dfile.encoding=UTF-8 -Duser.country=US -Duser.language=en -Duser.variant -ea 
+java_command: worker.org.gradle.process.internal.worker.GradleWorkerMain 'Gradle Test Executor 2'
+java_class_path (initial): C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\workerMain\\gradle-worker.jar;C:\\Users\\wimmi\\AndroidStudioProjects\\PALMulator\\app\\build\\intermediates\\built_in_kotlinc\\debugUnitTest\\compileDebugUnitTestKotlin\\classes;C:\\Users\\wimmi\\AndroidStudioProjects\\PALMulator\\app\\build\\intermediates\\java_res\\debugUnitTest\\extractDebugUnitTestJavaRes\\out;C:\\Users\\wimmi\\AndroidStudioProjects\\PALMulator\\app\\build\\intermediates\\runtime_app_classes_jar\\debug\\bundleDebugClassesToRuntimeJar\\classes.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\junit\\junit\\4.13.2\\8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12\\junit-4.13.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-coroutines-test-jvm\\1.10.2\\deb87732ba15dc455f08af4b120fca0d96d6cb5f\\kotlinx-coroutines-test-jvm-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\68c2bbd3610030762b5b4e1bc595a6c6\\transformed\\material-1.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\1aadd3c0d50f58c3d1a07cd5b0980271\\transformed\\appcompat-resources-1.6.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0241e6227dfe9fb4f081317e1b9384c1\\transformed\\constraintlayout-2.0.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\87e6a502d2d3fe3a5c5779b684e17571\\transformed\\appcompat-1.6.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\77f04d65b945257085122e26593bc18d\\transformed\\viewpager2-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\6cedf319c8216cecf6ea8a89d3faa658\\transformed\\fragment-1.3.6-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\67d1b7b040d91d9a770ea203122de97c\\transformed\\animation-core-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b8e0b725330ef5df8f612b5b3975d07c\\transformed\\material-ripple-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\07493ce8f146408d91a5b2608e25a1b6\\transformed\\animation-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\857de931530259311be3a3a04720ac2e\\transformed\\foundation-layout-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ce806e9a9fdfeea0eb3f63a33e43b52f\\transformed\\foundation-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\4b0e352dfe9508165694414030f394ea\\transformed\\ui-tooling-data-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\945c55d8caf6830e797d21c6c4135eb3\\transformed\\ui-unit-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f72f038b7856fce24e5aef2863202758\\transformed\\ui-geometry-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\19c74adc5a07e47c48047f98ab6b7327\\transformed\\ui-util-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b6a752765bba04cfc4092cdaea59537c\\transformed\\ui-text-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f4a7420978669c9c8468767200196495\\transformed\\ui-tooling-preview-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\208150ac6b7958e171f17b24054fe418\\transformed\\ui-graphics-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7df8e2f1c5492f2f6e05fb12c407c54c\\transformed\\ui-tooling-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5394a83e748167d28dd5200f1aec7f0e\\transformed\\material3-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c70dfed10571eaf05ef817407b7cf1e7\\transformed\\navigationevent-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3910365db9d65e387a66e0ff31e899e0\\transformed\\navigationevent-compose-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a5fecc89954eff16813762a6b766fd91\\transformed\\runtime-annotation-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f22f2416a750d4d879ca28f88e64a71f\\transformed\\runtime-retain-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ed1a98220cdf6a101bc969a4369c2b1d\\transformed\\transition-1.6.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\553a33b687d1363ad3d6b7302d90b8ea\\transformed\\dynamicanimation-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\01a026f674f0ec73817f7e3845116b4c\\transformed\\legacy-support-core-utils-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\9ef1b3a401ce275516ddda63749b4d37\\transformed\\loader-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\182e7ed30bd0d17c89fccff62d796c39\\transformed\\customview-poolingcontainer-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c1c89fc557ebdd296fb08b71cd825150\\transformed\\core-ktx-1.19.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\27466f1c979b40f64cffea8f341e2ceb\\transformed\\drawerlayout-1.1.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7c93483a4ea985603133a21560cba37d\\transformed\\coordinatorlayout-1.1.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\db8074f41163a6095a6cfe39b21a5c4d\\transformed\\vectordrawable-animated-1.1.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\89320974fb0a326db2490dd0f4fe4e06\\transformed\\vectordrawable-1.1.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3269cb0f356b70b9a775cd4cd8108620\\transformed\\viewpager-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5e741241a5c6ed109582d3b9f997fab8\\transformed\\recyclerview-1.1.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a6f6153c30b390e4e2523f4f8e3e3400\\transformed\\customview-1.1.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\10b1f633971f62cd916bca859c15912f\\transformed\\autofill-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\91516be8b5477e31419974e30aca8e32\\transformed\\window-core-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\853259898434070001c78e40e9024303\\transformed\\window-1.5.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\8f7257059bf39b10eae1f80679a57505\\transformed\\graphics-path-1.0.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\4cfe6c826442af055e5c86fd159a5e2a\\transformed\\emoji2-views-helper-1.4.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5c5fde079347738c720b325cfdb8656c\\transformed\\emoji2-1.4.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5cb8fe4822928d135b1a507bf4340fc5\\transformed\\core-1.19.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\56e723e88b8bd236109720a954befc86\\transformed\\lifecycle-process-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\4fa45538156ac1a6076a948554d28c75\\transformed\\lifecycle-livedata-core-ktx-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d5336639e84ff9665fa80b9f74ce2aeb\\transformed\\lifecycle-runtime-ktx-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7d7a2a951609175b3c5298422ffa502a\\transformed\\lifecycle-viewmodel-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\68b49ead3a5cb53a294c0f4c52705813\\transformed\\lifecycle-viewmodel-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7d57b34bfd30235c3f7080364f4b1970\\transformed\\lifecycle-viewmodel-ktx-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.lifecycle\\lifecycle-common-java8\\2.10.0\\86a8e6b9d0ba0c964fdc7223a38b6ce74bcb24dd\\lifecycle-common-java8-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c1206de4db24f9fac67f1b9720d60520\\transformed\\lifecycle-runtime-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.lifecycle\\lifecycle-common-jvm\\2.10.0\\2b7a92c746f3339efc533a2da0024e596760f816\\lifecycle-common-jvm-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3df9ca740289a4d84e3ad4066e8cc1b2\\transformed\\lifecycle-livedata-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2d12d8c8752126aed34c5287ba411663\\transformed\\lifecycle-livedata-core-2.10.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\be8d3dbb9749c3d02f079474d017097d\\transformed\\lifecycle-viewmodel-savedstate-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2ac73295e5a63d7638cffb220814f02b\\transformed\\savedstate-ktx-1.4.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0ad4ed86df03f94d9f7390375351cabf\\transformed\\savedstate-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\76138f7c6b00180199de952c125b4f0b\\transformed\\savedstate-compose-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b58b1e8340fb12466ef84f7a603a478d\\transformed\\runtime-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\31802d2734249b01c111abead8da47d1\\transformed\\runtime-saveable-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c97550ff072b1dbca3d5703de5f93ecd\\transformed\\lifecycle-runtime-compose-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\151f26fabee17c0e46f55f9f180564ee\\transformed\\lifecycle-viewmodel-compose-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f05675f5f3a74ef381333a7a451b6bf6\\transformed\\material-icons-extended-release-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\93e8b3afc53870275cdd4e7ee0a90226\\transformed\\material-icons-core-release-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\db5698c2f40890885d00148994d432b3\\transformed\\ui-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3fa838c52de6ac058ffb4aeb830e1242\\transformed\\activity-ktx-1.12.4-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\8f557c47c60ee8ebfc3f1318f605d456\\transformed\\activity-1.12.4-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a65c075c107f79b0b052c18970771bcb\\transformed\\activity-compose-1.12.4-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.datastore\\datastore-preferences-external-protobuf\\1.2.1\\200a891fd29602b4bcff8e197d243a372fb026d5\\datastore-preferences-external-protobuf-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.datastore\\datastore-core-okio-jvm\\1.2.1\\16e01a0603ce8cf206b21a304ff1ded7a9bff1da\\datastore-core-okio-jvm-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\81f86ae685add118683cbf2ffa1a4666\\transformed\\datastore-core-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.datastore\\datastore-preferences-proto\\1.2.1\\5d062b556fb45141138c3d86284bbdcbe07cc770\\datastore-preferences-proto-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a408ae4a88cc1d45497adef686f2ff03\\transformed\\datastore-preferences-core-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\fc59c13847ccc25edf6575fc43ff7b2b\\transformed\\datastore-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\cdf4958341e89ba28e0cc3dc5e55ff88\\transformed\\datastore-preferences-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-coroutines-android\\1.10.2\\c8705d275d81f19e8afaf3ff9b5bf7a4b6b6c19b\\kotlinx-coroutines-android-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-coroutines-core-jvm\\1.10.2\\4a9f78ef49483748e2c129f3d124b8fa249dafbf\\kotlinx-coroutines-core-jvm-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.json\\json\\20240303\\ebb88e8fb5122b7506d5cf1d69f1ccdb790d22a\\json-20240303.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a0f9ff7e700e1061df198185d43f3ec2\\transformed\\annotation-experimental-1.4.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\223debd61558deefc6abbc7be047be6a\\transformed\\core-viewtree-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\50d3ceea8c0d5e6b5711a8c73846e951\\transformed\\cursoradapter-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.resourceinspection\\resourceinspection-annotation\\1.0.1\\8c21f8ff5d96d5d52c948707f7e4d6ca6773feef\\resourceinspection-annotation-1.0.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\8bffec6053b4ea098fcd355a04f4b913\\transformed\\cardview-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c8a4a1828ae218533b099c843fae1ffc\\transformed\\interpolator-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\1f14156030883039cfeb4ac5c6c1fd71\\transformed\\profileinstaller-1.4.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\041c57f115d7c7adb7c45b12ca6bc6da\\transformed\\startup-runtime-1.1.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\107291ac85994af658e94b809f6f6233\\transformed\\tracing-1.2.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7aceef42671f2dbc0fea460198940b27\\transformed\\versionedparcelable-1.1.1-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\807c4f71e95c05cfa4afa644758b50cc\\transformed\\documentfile-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\121cc4ee0f8d215b5ce53e5c78dff068\\transformed\\localbroadcastmanager-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\90093da34fe6f736edd906e041a8e2c0\\transformed\\print-1.0.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.concurrent\\concurrent-futures\\1.1.0\\50b7fb98350d5f42a4e49704b03278542293ba48\\concurrent-futures-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f7d55622a1620141aa77c56f47a666b8\\transformed\\core-runtime-2.2.0-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.arch.core\\core-common\\2.2.0\\5e1b8b81dfd5f52c56a8d53b18ca759c19a301f3\\core-common-2.2.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.collection\\collection-ktx\\1.5.0\\27c78a926a16a1bf792b2285cf2834e8caae4a07\\collection-ktx-1.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.collection\\collection-jvm\\1.5.0\\7ba2c69414d46ebc2dd76598bdd0a75c54281a57\\collection-jvm-1.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.annotation\\annotation-jvm\\1.10.0\\388cfaa79001d0f024d28f6a13d5a3dfc2f0e18f\\annotation-jvm-1.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-serialization-json-jvm\\1.7.3\\6701e8c68d9e82387ce72ee96e8ddf058208d58f\\kotlinx-serialization-json-jvm-1.7.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlinx\\kotlinx-serialization-core-jvm\\1.7.3\\1f226780b845ff9206474c05159245d861556249\\kotlinx-serialization-core-jvm-1.7.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\com.squareup.okio\\okio-jvm\\3.9.1\\79696e3f4ff05d41ba2b3dc68adb5808a2e5dc53\\okio-jvm-3.9.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains.kotlin\\kotlin-stdlib\\2.5.0\\79dede92923d18faac0c7e49539cdbde2691f6c8\\kotlin-stdlib-2.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.hamcrest\\hamcrest-core\\1.3\\42a25dc3219429f0e5d060061f71acb49bf010a0\\hamcrest-core-1.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jetbrains\\annotations\\23.0.0\\8cc20c07506ec18e0834947b84a864bfc094484e\\annotations-23.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\com.google.errorprone\\error_prone_annotations\\2.15.0\\38c8485a652f808c8c149150da4e5c2b0bd17f9a\\error_prone_annotations-2.15.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\com.google.guava\\listenablefuture\\1.0\\c949a840a6acbc5268d088e47b04177bf90b3cad\\listenablefuture-1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\org.jspecify\\jspecify\\1.0.0\\7425a601c1c7ec76645a78d22b8c6a627edee507\\jspecify-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\modules-2\\files-2.1\\androidx.constraintlayout\\constraintlayout-solver\\2.0.1\\30988fe2d77f3fe3bf7551bb8a8b795fad7e7226\\constraintlayout-solver-2.0.1.jar;C:\\Users\\wimmi\\AndroidStudioProjects\\PALMulator\\app\\build\\intermediates\\java_res_compressed_jar\\debug\\compressDebugJavaRes\\java_res.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5e52915d3558540c4d4b2364e0dfa5b0\\transformed\\junit-4.13.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\fb68841ac994c51c2e2b6a86a5a7be1b\\transformed\\kotlinx-coroutines-test-jvm-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f9bddee484dbac5005236042f99dd88e\\transformed\\material-1.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d1bfdad360fdbc16391f1952a3751c9d\\transformed\\appcompat-resources-1.6.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c9a38c391638bb7fa406d47fd5801427\\transformed\\constraintlayout-2.0.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b62d44e8e455196b8bcd9a2db9d6355a\\transformed\\appcompat-1.6.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3975397c4725e8dc48e31b2eee30b9a2\\transformed\\viewpager2-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d8cf97896fb4e8b198cb1566ae6e78fe\\transformed\\fragment-1.3.6.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5b28e1b905771e7f00894bfdd2edd7e7\\transformed\\animation-core.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c968f3e86c7806a356b632a89e89638c\\transformed\\material-ripple.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a9ed2069a1fa5549edd6cf5d3fb7ef1a\\transformed\\animation.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3745e7f693cfa28b4dd506d6a0ababb5\\transformed\\foundation-layout.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b6b25703a00e577c3d667e73dd85f1f5\\transformed\\foundation.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f16bc0e71f15a32291d843823fd7f19b\\transformed\\ui-tooling-data.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f316632e70eaa1bddc519258e73ac939\\transformed\\ui-unit.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b52d28b59e3ac2786409c1f039f07ed1\\transformed\\ui-geometry.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2016d2f060eb14c63f4b84385db1dd81\\transformed\\ui-util.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\df7f9c2bba2b09c7ce7f34fadf8b9c8b\\transformed\\ui-text.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\e574250204c99d1ee37c3ca9c2e02b1a\\transformed\\ui-tooling-preview.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\bb0c7d3b81526ad97bd537aca58a46f1\\transformed\\ui-graphics.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c50d98d17ca76339dedb4234dd9b89be\\transformed\\ui-tooling.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\07524732931e4ceac7cca83d03d0495d\\transformed\\material3.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3556e9027c2c7d09060e121f667bba80\\transformed\\navigationevent.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d9efec13e3561960c4f2c6e73527bfa7\\transformed\\navigationevent-compose.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\244581dd1f84d5563adb031d64b5f511\\transformed\\runtime-annotation.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\401a4d3717ae4ef46795b9b083a07260\\transformed\\runtime-retain.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\de08445bc9634229c866203070a1e8ed\\transformed\\transition-1.6.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\4945e9d9d29f28fe1d0e249edba96d0d\\transformed\\dynamicanimation-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5dbf1dcd0d412a56f1afdef635930b2c\\transformed\\legacy-support-core-utils-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5f71f9fdf24fcf2596c3bac1523329d5\\transformed\\loader-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\663b21c41f6da5f164bd56107e209b2f\\transformed\\customview-poolingcontainer-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\9896b37bb1091ee4eb455e5aab694efd\\transformed\\core-ktx-1.19.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\37cbba3e98c99929a80d08cce34d98ca\\transformed\\drawerlayout-1.1.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5f7ec53d4e057f7dc9fde15073bdcfde\\transformed\\coordinatorlayout-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\785a20c9e7e3e991ed9b52d409941042\\transformed\\vectordrawable-animated-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d539a06e9b0a103b174a44a2408aec6e\\transformed\\vectordrawable-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\afe9ec508a4952538f50edd598453210\\transformed\\viewpager-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a83611c375f0f893ef0e22e6e7e98c76\\transformed\\recyclerview-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0e4b83e22544ec97e76977c49a68d578\\transformed\\customview-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\410e9dae76b93f6a4fdb599f268620ba\\transformed\\autofill-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2178e9380c17dfbf2b8bb7c5cbd25944\\transformed\\window-core.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0156b742955f8dac54a09ed4f63ecdfd\\transformed\\window-1.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\bfeff123fd4c10da11badc038a5b63bd\\transformed\\graphics-path-1.0.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\1137c160bcf9bfd838ce89526f799aaf\\transformed\\emoji2-views-helper-1.4.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5044601da3fe53ac878b1a0a371fd85a\\transformed\\emoji2-1.4.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\e5f544746cca2e09e72009f8b98d300e\\transformed\\core-1.19.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ad32e0d756cb703f546150494194f979\\transformed\\lifecycle-process-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\dc7abf2606366d81bd211ed23ddcb991\\transformed\\lifecycle-livedata-core-ktx-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\08239eb01eb49d2b72018762f1da08e4\\transformed\\lifecycle-runtime-ktx.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\9567189b14a4806c23f62543cb4f46f4\\transformed\\lifecycle-viewmodel-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b80cad1923749ebd2cbf25293e8647c5\\transformed\\lifecycle-viewmodel.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2916e8b220a9b2f076deafd0cf41e2f6\\transformed\\lifecycle-viewmodel-ktx-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\bb56b8c1cab1378426dd6f45bb01e757\\transformed\\lifecycle-common-java8-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ccb993d0999eef0486e8f298b309ec28\\transformed\\lifecycle-runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5a78445335d10730b886a0999cacbbbe\\transformed\\lifecycle-common-jvm-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\35a6ff322dcf754d546123b871dce081\\transformed\\lifecycle-livedata-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\d1a8b2ad0dd6e4191deded66c3ac875a\\transformed\\lifecycle-livedata-core-2.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\1168567e476de57970046e8f78a05b10\\transformed\\lifecycle-viewmodel-savedstate.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b2af65ce46516ff8edf9f7a6b948ccd1\\transformed\\savedstate-ktx-1.4.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\e156f760f376da9088e88d9aa542a312\\transformed\\savedstate.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\aaf5b06a7c60fc79ab18a47149c5695a\\transformed\\savedstate-compose.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\397da9093d152bd585fb9a72a171369c\\transformed\\runtime.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\387b02b4a7751b6f1b2f62a7073633c1\\transformed\\runtime-saveable.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\e2381ef355c197b521cbe9fe7e421ad3\\transformed\\lifecycle-runtime-compose.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c95de131610956b19fabe4a7415ee8df\\transformed\\lifecycle-viewmodel-compose.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\53e9db24792097142aa25dd89c423675\\transformed\\material-icons-extended-release.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0944af1aa6f04f07280d9fb6e4cd99d8\\transformed\\material-icons-core-release.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\bf47c4a777fb1aed78426a030ecc25fb\\transformed\\ui.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\2abc62dbd0f838f4071864474d3e9041\\transformed\\activity-ktx-1.12.4.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\22a654d831de156745af5cf42358295c\\transformed\\activity-1.12.4.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b5b5690be46872c4ed8156bc74e66c11\\transformed\\activity-compose-1.12.4.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\817275631e8561aa280dc58d1f7a9a17\\transformed\\datastore-preferences-external-protobuf-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\6af74479eeefb5f67f61ce0b1f2903fc\\transformed\\datastore-core-okio-jvm-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f661d0fe55cff7d7fdd459b01021bb52\\transformed\\datastore-core.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\50a5195d8628ff69f6b63e2205d4e99b\\transformed\\datastore-preferences-proto-1.2.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\58392b77689bf6800db566d898ccf259\\transformed\\datastore-preferences-core.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c098ec9ac15c07eb9d3b0bd0566d8bac\\transformed\\datastore.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ddfef89f93049f1d06ea2ce0bb7afec0\\transformed\\datastore-preferences.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f954c579dd97ac789ea0148b009c6008\\transformed\\kotlinx-coroutines-android-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\380a29d5c56534f0f9185be00daee9f3\\transformed\\kotlinx-coroutines-core-jvm-1.10.2.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\97fa832253f0978cb9aa27f0b7960393\\transformed\\json-20240303.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\41e306bb79966ed21dd77c0a6a755d25\\transformed\\annotation-experimental-1.4.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\89423b2faf293f8145a3408f381e05fe\\transformed\\core-viewtree-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\6199d44c538384acffc7c86399086c22\\transformed\\cursoradapter-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\aec9c2e66255a0687ac9aafc95104d86\\transformed\\resourceinspection-annotation-1.0.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\044827e91e0717b3bad493e026bf65ec\\transformed\\cardview-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\065f313ace07116428ecf068433befa4\\transformed\\interpolator-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\55cdb50a68516e9eb814603908a1d862\\transformed\\profileinstaller-1.4.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\adadc9a51099b4416db4c4409ffffca6\\transformed\\startup-runtime-1.1.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\db9997a3d11505a5ffe8fdbeec3434cc\\transformed\\tracing-1.2.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\f69a48246f92bca036f7f2740484b71d\\transformed\\versionedparcelable-1.1.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7b228829f7f8cb152c47bea88b3fc450\\transformed\\documentfile-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5e25956f0353a9b0436fb7f3d5c34aca\\transformed\\localbroadcastmanager-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\9983666969ff40164cbd44302efbb6a6\\transformed\\print-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\27a262d20e26b45e5acadece9543ba12\\transformed\\concurrent-futures-1.1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\ce0707f4868afb1eaf5dd51e701d8e18\\transformed\\core-runtime-2.2.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\b64ad7aff39da0ee156a323dd4fb1cfa\\transformed\\core-common-2.2.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\7f6a43221b8fde477cd07c95dc8dad73\\transformed\\collection-ktx-1.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\efb4923584b0b107971d898062bffef6\\transformed\\collection-jvm-1.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\8a30c461597867dbe819b58d94064ce6\\transformed\\annotation-jvm-1.10.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\50b7e2336cbb21e98d03a096fae97090\\transformed\\kotlinx-serialization-json-jvm-1.7.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\a5fd7f862309144f335e7cf6ba905f33\\transformed\\kotlinx-serialization-core-jvm-1.7.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\77d9431957156730fdda06f7158f3e4b\\transformed\\okio-jvm-3.9.1.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\c067d8f5cb72daa205459f34c2232656\\transformed\\kotlin-stdlib-2.5.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\75f6b51eb72197f04b090b8bb03dcf0f\\transformed\\hamcrest-core-1.3.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\bd227b5936e6364d8e9679fcee87e7b2\\transformed\\annotations-23.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\655632da9d3974e3cffb52efe1621162\\transformed\\error_prone_annotations-2.15.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\3dce281c136113837f7f9318a01343e4\\transformed\\listenablefuture-1.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\37024ea4b0f1056bc8357df28b3ae879\\transformed\\jspecify-1.0.0.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\0956bb16879bcc0d9b447fdc20ed5416\\transformed\\constraintlayout-solver-2.0.1.jar;C:\\Users\\wimmi\\AndroidStudioProjects\\PALMulator\\app\\build\\intermediates\\compile_and_runtime_r_class_jar\\debug\\processDebugResources\\R.jar;C:\\Users\\wimmi\\.gradle\\caches\\9.6.0\\transforms\\5df388574836a7b8db6954892a918271\\transformed\\android.jar
+Launcher Type: SUN_STANDARD
+
+[Global flags]
+     intx CICompilerCount                          = 4                                         {product} {ergonomic}
+     uint ConcGCThreads                            = 3                                         {product} {ergonomic}
+     uint G1ConcRefinementThreads                  = 10                                        {product} {ergonomic}
+   size_t G1HeapRegionSize                         = 1048576                                   {product} {ergonomic}
+   size_t InitialHeapSize                          = 123731968                                 {product} {ergonomic}
+   size_t MarkStackSize                            = 4194304                                   {product} {ergonomic}
+   size_t MarkStackSizeMax                         = 536870912                                 {product} {ergonomic}
+   size_t MaxHeapSize                              = 536870912                                 {product} {command line}
+   size_t MinHeapDeltaBytes                        = 1048576                                   {product} {ergonomic}
+   size_t MinHeapSize                              = 8388608                                   {product} {ergonomic}
+    uintx NonNMethodCodeHeapSize                   = 5898240                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122945536                              {pd product} {ergonomic}
+    uintx ProfiledCodeHeapSize                     = 122945536                              {pd product} {ergonomic}
+    uintx ReservedCodeCacheSize                    = 251789312                              {pd product} {ergonomic}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   size_t SoftMaxHeapSize                          = 536870912                              {manageable} {ergonomic}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseG1GC                                  = true                                      {product} {ergonomic}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {ergonomic}
+
+Logging:
+Log output configuration:
+ #0: stdout all=warning uptime,level,tags foldmultilines=false
+ #1: stderr all=off uptime,level,tags foldmultilines=false
+
+Release file:
+<release file has not been read>
+Environment Variables:
+PATH=C:\Python314\Scripts\;C:\Python314\;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Program Files\dotnet\;C:\ProgramData\chocolatey\bin;C:\Program Files\nodejs\;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\WSL\;C:\Users\wimmi\AppData\Local\Microsoft\WindowsApps;C:\Users\wimmi\.dotnet\tools;C:\Users\wimmi\AppData\Local\PowerToys\DSCModules\;C:\Users\wimmi\AppData\Roaming\npm;;C:\Users\wimmi\.lmstudio\bin
+USERNAME=wimmi
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=AMD64 Family 25 Model 124 Stepping 0, AuthenticAMD
+TMP=C:\Users\wimmi\AppData\Local\Temp
+TEMP=C:\Users\wimmi\AppData\Local\Temp
+
+
+
+
+Compilation memory statistics disabled.
+
+Periodic native trim disabled
+
+JNI global refs:
+JNI global refs: 0, weak refs: 0
+
+JNI global refs memory usage: 0, weak refs: 0
+
+Process memory usage:
+Resident Set Size: 17144K (0% of 7625268K total physical memory with 56544K free physical memory)
+
+OOME stack traces (most recent first):
+Classloader memory used:
+
+---------------  S Y S T E M  ---------------
+
+OS:
+ Windows 11 , 64 bit Build 26100 (10.0.26100.9278)
+OS uptime: 1 days 1:06 hours
+Hyper-V role detected
+
+CPU: total 12 (initial active 12) (12 cores per cpu, 2 threads per core) family 25 model 124 stepping 0 microcode 0xa70c00a, cx8, cmov, fxsr, ht, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4a, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, adx, avx512f, avx512dq, avx512cd, avx512bw, avx512vl, sha, fma, vzeroupper, avx512_vpopcntdq, avx512_vpclmulqdq, avx512_vaes, avx512_vnni, clflush, clflushopt, clwb, avx512_vbmi2, avx512_vbmi, hv, rdtscp, rdpid, fsrm, gfni, avx512_bitalg, f16c, cet_ss, avx512_ifma
+Processor Information for the first 12 processors :
+  Max Mhz: 3201, Current Mhz: 3201, Mhz Limit: 3201
+
+Memory: 4k page, system-wide physical 7446M (54M free)
+TotalPageFile size 29974M (AvailPageFile size 35M)
+current process WorkingSet (physical memory assigned to process): 16M, peak: 16M
+current process commit charge ("private bytes"): 65M, peak: 183M
+
+vm_info: OpenJDK 64-Bit Server VM (25.0.4+-16339643-b508.27) for windows-amd64 JRE (25.0.4+-16339643-b508.27), built on 2026-09-14T20:44:57Z with MS VC++ 16.10 / 16.11 (VS2019)
+
+END.
