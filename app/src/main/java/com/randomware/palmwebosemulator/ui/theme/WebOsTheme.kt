@@ -4,19 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.randomware.palmwebosemulator.core.profile.WebOsProfile
 
 @Composable
 fun PalmulatorTheme(
-    profile: WebOsProfile,
+    accentColor: Color,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = darkColorScheme(
-        primary = profile.accentColor,
-        secondary = profile.secondaryAccent,
-        background = Color(0xFF0A0D12),
-        surface = Color(0xFF141A22),
-        surfaceVariant = Color(0xFF1E2733),
+        primary = accentColor,
+        secondary = Color(0xFF4CC9F0),
+        background = Color(0xFF070A0F),
+        surface = Color(0xFF10161E),
+        surfaceVariant = Color(0xFF1A2330),
         onPrimary = Color.White,
         onSecondary = Color.Black,
         onBackground = Color(0xFFF0F4F8),

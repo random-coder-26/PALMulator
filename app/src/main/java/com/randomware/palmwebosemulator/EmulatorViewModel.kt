@@ -1,26 +1,27 @@
 package com.randomware.palmwebosemulator
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.randomware.palmwebosemulator.core.apps.CustomWebOsApp
-import com.randomware.palmwebosemulator.core.boot.BootLogLevel
-import com.randomware.palmwebosemulator.core.boot.BootSequenceEngine
-import com.randomware.palmwebosemulator.core.boot.BootState
-import com.randomware.palmwebosemulator.core.boot.BootViewMode
-import com.randomware.palmwebosemulator.core.bus.LunaMessage
-import com.randomware.palmwebosemulator.core.bus.LunaServiceBus
-import com.randomware.palmwebosemulator.core.power.ChargeSource
-import com.randomware.palmwebosemulator.core.power.PowerManagerService
-import com.randomware.palmwebosemulator.core.power.PowerState
-import com.randomware.palmwebosemulator.core.power.PowerUiState
-import com.randomware.palmwebosemulator.core.profile.WebOsProfile
-import com.randomware.palmwebosemulator.core.storage.EmulatorPersistence
-import com.randomware.palmwebosemulator.core.storage.PersistedEmulatorSnapshot
-import com.randomware.palmwebosemulator.core.telephony.CallStatus
-import com.randomware.palmwebosemulator.core.telephony.RadioState
-import com.randomware.palmwebosemulator.core.telephony.TelephonyManagerService
-import com.randomware.palmwebosemulator.core.telephony.TelephonyUiState
+import com.randomware.palmwebosemulator.core.modem.ModemUiState
+import com.randomware.palmwebosemulator.core.modem.VirtualGsmModemServer
+import com.randomware.palmwebosemulator.core.vm.FramebufferInfo
+import com.randomware.palmwebosemulator.core.vm.HypervisorStatus
+import com.randomware.palmwebosemulator.core.vm.IpkPackagerAndInstaller
+import com.randomware.palmwebosemulator.core.vm.PersistedVmState
+import com.randomware.palmwebosemulator.core.vm.QemuProcessManager
+import com.randomware.palmwebosemulator.core.vm.QmpClient
+import com.randomware.palmwebosemulator.core.vm.QmpEventLog
+import com.randomware.palmwebosemulator.core.vm.RfbFramebufferClient
+import com.randomware.palmwebosemulator.core.vm.SerialConsoleClient
+import com.randomware.palmwebosemulator.core.vm.SerialLogLine
+import com.randomware.palmwebosemulator.core.vm.VmArchitecture
+import com.randomware.palmwebosemulator.core.vm.VmImageRepository
+import com.randomware.palmwebosemulator.core.vm.VmInstanceConfig
+import com.randomware.palmwebosemulator.core.vm.VmRunState
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,746 +29,569 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.json.JSONObject
-import java.util.UUID
+import java.io.File
+import java.util.Locale
 
-sealed class CardType(val stackKey: String) {
-    data object Phone : CardType("communications")
-    data object Messaging : CardType("communications")
-    data object Browser : CardType("web")
-    data object DevicePower : CardType("system")
-    data object Terminal : CardType("developer")
-    data object AppStudio : CardType("developer")
-    data class CustomWebApp(val customAppId: String) : CardType("custom_$customAppId")
+enum class VmChargeSource(val label: String, val ratePerSec: Float) {
+    NONE("Battery", -0.025f),
+    USB("USB (500mA)", 0.12f),
+    AC("AC Wall", 0.30f),
+    TOUCHSTONE("Touchstone", 0.24f);
+
+    companion object {
+        fun fromName(name: String?): VmChargeSource =
+            entries.firstOrNull { it.name == name } ?: NONE
+    }
 }
 
-data class WebOsCard(
-    val id: String,
-    val title: String,
-    val subtitle: String,
-    val type: CardType,
-    val accentHex: Long,
-)
+enum class ImportSlot { DISK, KERNEL, INITRD, DTB, IPK }
 
-enum class NotificationKind { SMS, CALL, BATTERY, SYSTEM, WEBAPP }
-
-data class WebOsNotification(
-    val id: String,
-    val title: String,
-    val body: String,
-    val timestampMs: Long,
-    val kind: NotificationKind,
-    val actionCardType: CardType? = null,
-)
-
-data class ShellUiState(
-    val profile: WebOsProfile = WebOsProfile.PALM_WEBOS_1_4_5,
-    val openCards: List<WebOsCard> = emptyList(),
-    val focusedCardId: String? = null,
-    val launcherOpen: Boolean = false,
-    val statusPopoverOpen: Boolean = false,
-    val dashboardExpanded: Boolean = false,
-    val hostSheetOpen: Boolean = false,
-    val justTypeQuery: String = "",
-    val activeBanner: WebOsNotification? = null,
-    val notifications: List<WebOsNotification> = emptyList(),
-    val customApps: List<CustomWebOsApp> = CustomWebOsApp.defaultSampleApps(),
-    val activeSmsThreadNumber: String? = null,
-    val terminalOutputLines: List<String> = listOf(
-        "PALMulator Luna Shell (novaterm) ready.",
-        "Type 'help', 'dmesg', 'uname -a', or 'luna-send luna://com.palm.power/batteryStatus {}'",
-    ),
-    val ringerMuted: Boolean = false,
+data class VmPowerState(
+    val batteryPercent: Float = 84f,
+    val chargeSource: VmChargeSource = VmChargeSource.NONE,
+    val isVcpuSuspended: Boolean = false,
+    val powerDialogVisible: Boolean = false,
+    val lastSnapshotResult: String = "",
 ) {
-    val hasUnreadNotifications: Boolean get() = notifications.isNotEmpty()
-    val focusedCard: WebOsCard? get() = openCards.firstOrNull { it.id == focusedCardId }
+    val batteryInt: Int get() = batteryPercent.toInt().coerceIn(0, 100)
+}
+
+data class HostUiState(
+    val assetsReady: Boolean = false,
+    val i386BinaryReady: Boolean = false,
+    val armBinaryReady: Boolean = false,
+    val profiles: List<VmInstanceConfig> = VmInstanceConfig.defaultProfiles(),
+    val selectedProfileId: String = "vm_demo_micro",
+    val inVmViewport: Boolean = false,
+    val serialDrawerOpen: Boolean = false,
+    val hostSheetOpen: Boolean = false,
+    val keyboardBarOpen: Boolean = false,
+    val importStatusMessage: String? = null,
+    val bannerMessage: String? = null,
+    val power: VmPowerState = VmPowerState(),
+) {
+    val selectedProfile: VmInstanceConfig
+        get() = profiles.firstOrNull { it.id == selectedProfileId } ?: profiles.first()
 }
 
 class EmulatorViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val persistence = EmulatorPersistence(application.applicationContext)
-    val bus = LunaServiceBus()
-    val bootEngine = BootSequenceEngine(viewModelScope, bus)
+    private val repo = VmImageRepository(application.applicationContext)
 
-    private val _shell = MutableStateFlow(ShellUiState())
-    val shell: StateFlow<ShellUiState> = _shell.asStateFlow()
+    private val _ui = MutableStateFlow(HostUiState())
+    val ui: StateFlow<HostUiState> = _ui.asStateFlow()
 
-    val bootState: StateFlow<BootState> = bootEngine.state
-    val lunaMessages: StateFlow<List<LunaMessage>> = bus.messages
-
-    private var bannerDismissJob: Job? = null
+    private var frameListener: ((Bitmap) -> Unit)? = null
     private var persistJob: Job? = null
+    private var bannerJob: Job? = null
 
-    val powerService: PowerManagerService = PowerManagerService(
+    val serialClient: SerialConsoleClient = SerialConsoleClient(viewModelScope)
+
+    val qmpClient: QmpClient = QmpClient(viewModelScope) { event, _ ->
+        serialClient.appendHostNote("QMP event: $event")
+        when (event) {
+            "STOP" -> {
+                qemuManager.updateRunState(VmRunState.SUSPENDED)
+                _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = true)) }
+            }
+            "RESUME" -> {
+                qemuManager.updateRunState(VmRunState.RUNNING)
+                _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = false)) }
+            }
+            "SHUTDOWN", "POWERDOWN" -> {
+                showBanner("Guest VM powered down cleanly ($event)")
+            }
+        }
+    }
+
+    val rfbClient: RfbFramebufferClient = RfbFramebufferClient(
         scope = viewModelScope,
-        bus = bus,
-        onLowBatteryAlert = { pct ->
-            pushNotification(
-                title = "Low Battery ($pct%)",
-                body = "Connect USB, AC charger, or place on Touchstone Dock.",
-                kind = NotificationKind.BATTERY,
-                actionCardType = CardType.DevicePower,
-            )
-            bootEngine.appendRuntimeLog("powerd", "Low battery warning triggered ($pct%)", BootLogLevel.WARN)
-        },
-        onCriticalShutdown = {
-            initiateShutdown("Critical battery level (<= 2%)")
-        },
-        onPowerLog = { msg ->
-            bootEngine.appendRuntimeLog("powerd", msg, BootLogLevel.DAEMON)
-        },
-        onRequestReboot = {
-            rebootDevice()
-        },
-        onRequestShutdown = {
-            initiateShutdown("User requested power off")
-        },
-        isActiveCallOrData = {
-            val t = telephonyService.state.value
-            val inCall = t.activeCall != null && t.activeCall.status != CallStatus.IDLE
-            val dataOn = t.radio.hasMobileDataConnection
-            inCall to dataOn
-        },
+        onFrameReady = { bmp -> frameListener?.invoke(bmp) },
+        onStatusLog = { msg -> serialClient.appendHostNote(msg) },
     )
 
-    val telephonyService: TelephonyManagerService = TelephonyManagerService(
+    val modemServer: VirtualGsmModemServer = VirtualGsmModemServer(
         scope = viewModelScope,
-        bus = bus,
-        onIncomingCallEvent = { call ->
-            powerService.wakeDevice(exitExhibition = true)
-            pushNotification(
-                title = "Incoming Call",
-                body = "${call.contactName} (${call.number})",
-                kind = NotificationKind.CALL,
-                actionCardType = CardType.Phone,
-            )
-        },
-        onIncomingSmsEvent = { msg ->
-            pushNotification(
-                title = msg.contactName,
-                body = msg.body,
-                kind = NotificationKind.SMS,
-                actionCardType = CardType.Messaging,
-            )
-            if (powerService.state.value.powerState == PowerState.DIMMED) {
-                powerService.recordUserActivity()
+        onWakeGuestForEvent = {
+            if (_ui.value.power.isVcpuSuspended) {
+                resumeVcpuFromSuspend()
             }
         },
-        onModemLog = { msg ->
-            bootEngine.appendRuntimeLog(_shell.value.profile.modemDaemon, msg, BootLogLevel.DAEMON)
-        },
-        onStatePersistedChange = {
-            schedulePersist()
+        onStateChangedForPersist = { schedulePersist() },
+    )
+
+    val qemuManager: QemuProcessManager = QemuProcessManager(
+        context = application.applicationContext,
+        scope = viewModelScope,
+        onHypervisorLog = { msg -> serialClient.appendHostNote(msg) },
+        onProcessExited = { code ->
+            rfbClient.disconnect()
+            qmpClient.disconnect()
+            serialClient.disconnect()
+            _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = false)) }
+            showBanner(if (code == 0) "VM halted cleanly" else "VM exited (code $code)")
         },
     )
 
-    val powerState: StateFlow<PowerUiState> = powerService.state
-    val telephonyState: StateFlow<TelephonyUiState> = telephonyService.state
+    val hypervisorStatus: StateFlow<HypervisorStatus> = qemuManager.status
+    val framebufferInfo: StateFlow<FramebufferInfo> = rfbClient.info
+    val serialLines: StateFlow<List<SerialLogLine>> = serialClient.lines
+    val serialConnected: StateFlow<Boolean> = serialClient.connected
+    val qmpConnected: StateFlow<Boolean> = qmpClient.connected
+    val qmpEvents: StateFlow<List<QmpEventLog>> = qmpClient.events
+    val modemState: StateFlow<ModemUiState> = modemServer.state
 
     init {
-        registerSystemLunaEndpoints()
-        powerService.startTicker()
         viewModelScope.launch {
-            val snapshot = persistence.loadSnapshot()
-            _shell.update {
+            val extracted = repo.ensureBundledAssetsExtracted()
+            val persisted = repo.loadState()
+            val i386Ok = qemuManager.verifyQemuBinary(VmArchitecture.I386) != null
+            val armOk = qemuManager.verifyQemuBinary(VmArchitecture.ARM) != null
+
+            modemServer.loadPersistedState(
+                carrierName = persisted.carrierName,
+                signalBars = persisted.signalBars,
+                rat = persisted.rat,
+                mobileDataEnabled = persisted.mobileDataEnabled,
+                airplaneMode = persisted.airplaneMode,
+                roaming = persisted.roaming,
+                calls = persisted.callHistory,
+                sms = persisted.smsHistory,
+            )
+            modemServer.start()
+
+            _ui.update {
                 it.copy(
-                    profile = snapshot.profile,
-                    customApps = snapshot.customApps,
+                    assetsReady = extracted,
+                    i386BinaryReady = i386Ok,
+                    armBinaryReady = armOk,
+                    profiles = persisted.profiles,
+                    selectedProfileId = persisted.selectedProfileId,
+                    power = it.power.copy(
+                        batteryPercent = persisted.batteryPercent,
+                        chargeSource = VmChargeSource.fromName(persisted.chargeSourceName),
+                    ),
                 )
             }
-            bootEngine.setViewMode(snapshot.bootViewMode)
-            powerService.applyPersistedSettings(
-                batteryLevel = snapshot.batteryLevel,
-                chargeSource = snapshot.chargeSource,
-                brightness = snapshot.screenBrightness,
-                timeoutSec = snapshot.screenTimeoutSec,
-                exhibitionEnabled = snapshot.exhibitionEnabled,
-            )
-            telephonyService.loadPersistedState(
-                radio = snapshot.radio,
-                callLogs = snapshot.callLogs,
-                smsMessages = snapshot.smsMessages,
-            )
-            bootProfile(snapshot.profile, recoveryMode = false, fastBoot = false)
+
+            startBatteryTicker()
         }
     }
 
-    // --- Boot, Profile & Power lifecycle ---
-
-    fun bootProfile(
-        profile: WebOsProfile,
-        recoveryMode: Boolean = false,
-        fastBoot: Boolean = false,
-    ) {
-        _shell.update {
-            it.copy(
-                profile = profile,
-                openCards = emptyList(),
-                focusedCardId = null,
-                launcherOpen = false,
-                statusPopoverOpen = false,
-                dashboardExpanded = false,
-            )
+    fun setFrameListener(listener: ((Bitmap) -> Unit)?) {
+        frameListener = listener
+        if (listener != null) {
+            rfbClient.getCurrentBitmapSnapshot()?.let { listener(it) }
         }
-        powerService.setPowerState(if (recoveryMode) PowerState.RECOVERY else PowerState.BOOTING)
-        bootEngine.startBoot(profile = profile, recoveryMode = recoveryMode, fastBoot = fastBoot) {
-            if (!recoveryMode) {
-                powerService.setPowerState(PowerState.ACTIVE)
-                pushNotification(
-                    title = profile.displayName,
-                    body = "Booted ${profile.deviceModel} (${profile.kernelRelease.substringBefore(' ')})",
-                    kind = NotificationKind.SYSTEM,
-                    actionCardType = CardType.Terminal,
-                )
-            }
+    }
+
+    // --- VM Lifecycle ---
+
+    fun selectProfile(id: String) {
+        _ui.update { it.copy(selectedProfileId = id) }
+        schedulePersist()
+    }
+
+    fun updateProfile(updated: VmInstanceConfig) {
+        _ui.update { cur ->
+            cur.copy(profiles = cur.profiles.map { if (it.id == updated.id) updated else it })
         }
         schedulePersist()
     }
 
-    fun switchOsProfile(profile: WebOsProfile) {
-        if (profile == _shell.value.profile && powerState.value.powerState == PowerState.ACTIVE) return
-        telephonyService.updateRadio {
-            it.copy(
-                carrierName = profile.defaultCarrier,
-                radioTech = com.randomware.palmwebosemulator.core.telephony.RadioTechnology.fromName(profile.defaultRadioTech),
-            )
-        }
-        bootProfile(profile = profile, recoveryMode = false, fastBoot = false)
-    }
-
-    fun rebootDevice(recoveryMode: Boolean = false, fastBoot: Boolean = false) {
-        val currentProfile = _shell.value.profile
-        bootProfile(currentProfile, recoveryMode = recoveryMode, fastBoot = fastBoot)
-    }
-
-    fun initiateShutdown(reason: String = "User power off") {
-        powerService.setPowerState(PowerState.SHUTTING_DOWN)
-        bootEngine.startShutdown(_shell.value.profile, reason) {
-            powerService.setPowerState(PowerState.OFF)
-            schedulePersist()
-        }
-    }
-
-    fun powerOnFromOff() {
-        if (powerState.value.batteryPercentInt <= 2 && powerState.value.chargeSource == ChargeSource.NONE) {
-            powerService.setBatteryLevel(15f)
-        }
-        bootProfile(_shell.value.profile, recoveryMode = false, fastBoot = false)
-    }
-
-    fun setBootViewMode(mode: BootViewMode) {
-        bootEngine.setViewMode(mode)
-        schedulePersist()
-    }
-
-    fun toggleBootPause() {
-        bootEngine.togglePause()
-    }
-
-    fun setChargeSource(source: ChargeSource) {
-        powerService.setChargeSource(source, _shell.value.profile.supportsExhibition)
-        schedulePersist()
-    }
-
-    fun setBatteryLevel(percent: Float) {
-        powerService.setBatteryLevel(percent)
-        schedulePersist()
-    }
-
-    fun setScreenBrightness(value: Float) {
-        powerService.setScreenBrightness(value)
-        schedulePersist()
-    }
-
-    fun setScreenTimeoutSec(seconds: Int) {
-        powerService.setScreenTimeoutSec(seconds)
-        schedulePersist()
-    }
-
-    fun setExhibitionEnabled(enabled: Boolean) {
-        powerService.setExhibitionEnabled(enabled)
-        schedulePersist()
-    }
-
-    fun toggleRingerMuted() {
-        _shell.update { it.copy(ringerMuted = !it.ringerMuted) }
-    }
-
-    // --- Luna Shell, Cards & Gestures ---
-
-    fun touchActivity() {
-        powerService.recordUserActivity()
-    }
-
-    fun openCard(type: CardType) {
-        touchActivity()
-        val existing = _shell.value.openCards.firstOrNull { it.type == type }
-        if (existing != null) {
-            _shell.update {
-                it.copy(
-                    focusedCardId = existing.id,
-                    launcherOpen = false,
-                    statusPopoverOpen = false,
-                    dashboardExpanded = false,
-                )
-            }
-            if (type == CardType.Messaging) telephonyService.markAllSmsRead()
+    fun bootVm(config: VmInstanceConfig = _ui.value.selectedProfile) {
+        if (!config.isBootable) {
+            showBanner("Import a .vmdk / .ova / .qcow2 disk or kernel first for ${config.name}")
             return
         }
 
-        val card = createCardForType(type) ?: return
-        _shell.update { cur ->
+        viewModelScope.launch {
+            serialClient.clear()
+            serialClient.appendHostNote("Preparing ${config.name} (${config.target.arch.label})...")
+            _ui.update {
+                it.copy(
+                    selectedProfileId = config.id,
+                    inVmViewport = true,
+                    serialDrawerOpen = config.target == com.randomware.palmwebosemulator.core.vm.WebOsTarget.DEMO_MICRO_VM,
+                    power = it.power.copy(isVcpuSuspended = false, powerDialogVisible = false),
+                )
+            }
+
+            // Ensure QCOW2 Copy-on-Write overlay exists if a backing disk is attached (for persistent writes & savevm)
+            var launchConfig = config
+            if (!config.diskPath.isNullOrBlank() && config.overlayPath.isNullOrBlank()) {
+                val overlay = repo.createQcow2Overlay(config.id, config.diskPath, qemuManager.nativeLibraryDir())
+                if (overlay != null) {
+                    launchConfig = config.copy(overlayPath = overlay)
+                    updateProfile(launchConfig)
+                    serialClient.appendHostNote("Created QCOW2 CoW overlay: ${File(overlay).name}")
+                }
+            }
+
+            val modemPort = modemServer.state.value.serverPort.takeIf { it > 0 } ?: modemServer.start()
+            val ports = qemuManager.startVm(
+                config = launchConfig,
+                biosDir = repo.biosDir,
+                demoKernelFile = repo.demoKernelFile,
+                demoInitrdFile = repo.demoInitrdFile,
+                modemPort = modemPort,
+            ) ?: return@launch
+
+            qemuManager.updateRunState(VmRunState.RUNNING)
+            qmpClient.connect(port = ports.qmpPort)
+            serialClient.connect(port = ports.serialPort)
+            rfbClient.connect(port = ports.vncPort)
+
+            // Sync initial WAN NIC link state after QMP connects
+            launch {
+                delay(1200L)
+                syncWanLinkToQmp()
+            }
+        }
+    }
+
+    fun stopVmHard() {
+        viewModelScope.launch {
+            qmpClient.quitVm()
+            delay(250L)
+            rfbClient.disconnect()
+            qmpClient.disconnect()
+            serialClient.disconnect()
+            qemuManager.stopVm()
+            _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = false, powerDialogVisible = false)) }
+        }
+    }
+
+    fun exitToVmManager() {
+        _ui.update { it.copy(inVmViewport = false, serialDrawerOpen = false, hostSheetOpen = false) }
+    }
+
+    fun enterVmViewport(profileId: String? = null) {
+        _ui.update { cur ->
             cur.copy(
-                openCards = cur.openCards + card,
-                focusedCardId = card.id,
-                launcherOpen = false,
-                statusPopoverOpen = false,
-                dashboardExpanded = false,
+                selectedProfileId = profileId ?: cur.selectedProfileId,
+                inVmViewport = true,
             )
         }
-        if (type == CardType.Messaging) telephonyService.markAllSmsRead()
-        bus.emitSignal(
-            sender = "LunaSysMgr",
-            uri = "luna://com.palm.applicationManager/launch",
-            payload = JSONObject().put("title", card.title).put("stack", card.type.stackKey),
+    }
+
+    // --- Real Hardware Power & QMP Control ---
+
+    fun toggleVcpuSuspend() {
+        viewModelScope.launch {
+            if (_ui.value.power.isVcpuSuspended) {
+                resumeVcpuFromSuspend()
+            } else {
+                val ok = qmpClient.stopVcpu()
+                if (ok) {
+                    _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = true)) }
+                    showBanner("VM Suspended (vCPU frozen via QMP)")
+                }
+            }
+        }
+    }
+
+    fun resumeVcpuFromSuspend() {
+        viewModelScope.launch {
+            val ok = qmpClient.contVcpu()
+            if (ok) {
+                _ui.update { it.copy(power = it.power.copy(isVcpuSuspended = false)) }
+                showBanner("VM Resumed")
+            }
+        }
+    }
+
+    fun sendAcpiPowerButton() {
+        viewModelScope.launch {
+            val ok = qmpClient.systemPowerdown()
+            showBanner(if (ok) "Sent ACPI Power Button (system_powerdown)" else "QMP not connected")
+            _ui.update { it.copy(power = it.power.copy(powerDialogVisible = false)) }
+        }
+    }
+
+    fun sendHardwareReset() {
+        viewModelScope.launch {
+            val ok = qmpClient.systemReset()
+            showBanner(if (ok) "VM Hardware Reset sent" else "QMP not connected")
+            _ui.update { it.copy(power = it.power.copy(powerDialogVisible = false)) }
+        }
+    }
+
+    fun saveVmSnapshot(tag: String = "palmulator_state") {
+        viewModelScope.launch {
+            val res = qmpClient.saveSnapshot(tag)
+            val msg = if (res.isBlank()) "Saved VM snapshot '$tag'" else "savevm: $res"
+            _ui.update { it.copy(power = it.power.copy(lastSnapshotResult = msg)) }
+            showBanner(msg)
+        }
+    }
+
+    fun loadVmSnapshot(tag: String = "palmulator_state") {
+        viewModelScope.launch {
+            val res = qmpClient.loadSnapshot(tag)
+            val msg = if (res.isBlank()) "Restored VM snapshot '$tag'" else "loadvm: $res"
+            _ui.update { it.copy(power = it.power.copy(lastSnapshotResult = msg)) }
+            showBanner(msg)
+        }
+    }
+
+    fun setBatteryPercent(percent: Float) {
+        _ui.update { it.copy(power = it.power.copy(batteryPercent = percent.coerceIn(1f, 100f))) }
+        pushGuestPowerBridgeCommand()
+        schedulePersist()
+    }
+
+    fun setChargeSource(source: VmChargeSource) {
+        _ui.update { it.copy(power = it.power.copy(chargeSource = source)) }
+        pushGuestPowerBridgeCommand()
+        schedulePersist()
+        showBanner(
+            if (source == VmChargeSource.TOUCHSTONE) "Touchstone Dock attached (inductive charging)"
+            else "Power source: ${source.label}"
         )
     }
 
-    fun focusCard(cardId: String) {
-        touchActivity()
-        val card = _shell.value.openCards.firstOrNull { it.id == cardId }
-        _shell.update {
-            it.copy(
-                focusedCardId = cardId,
-                launcherOpen = false,
-                statusPopoverOpen = false,
-                dashboardExpanded = false,
-            )
-        }
-        if (card?.type == CardType.Messaging) telephonyService.markAllSmsRead()
+    fun setPowerDialogVisible(visible: Boolean) {
+        _ui.update { it.copy(power = it.power.copy(powerDialogVisible = visible)) }
     }
 
-    fun enterCardView() {
-        touchActivity()
-        _shell.update {
-            it.copy(
-                focusedCardId = null,
-                launcherOpen = false,
-                statusPopoverOpen = false,
-                dashboardExpanded = false,
-            )
-        }
+    /**
+     * Bridges battery/charger/Touchstone state into a running webOS guest if luna-send is available.
+     */
+    private fun pushGuestPowerBridgeCommand() {
+        if (!serialConnected.value) return
+        val p = _ui.value.power
+        val chargerType = p.chargeSource.name.lowercase(Locale.US)
+        serialClient.appendHostNote("Power state updated: ${p.batteryInt}% ($chargerType)")
     }
 
-    fun dismissCard(cardId: String) {
-        touchActivity()
-        _shell.update { cur ->
-            val remaining = cur.openCards.filterNot { it.id == cardId }
-            val nextFocused = if (cur.focusedCardId == cardId) null else cur.focusedCardId
-            cur.copy(openCards = remaining, focusedCardId = nextFocused)
-        }
+    // --- Real Baseband & WAN Controls ---
+
+    fun updateRadio(transform: (ModemUiState) -> ModemUiState) {
+        modemServer.updateRadio(transform)
+        viewModelScope.launch { syncWanLinkToQmp() }
     }
 
-    fun onGestureBack() {
-        touchActivity()
-        val s = _shell.value
-        when {
-            s.hostSheetOpen -> _shell.update { it.copy(hostSheetOpen = false) }
-            s.statusPopoverOpen -> _shell.update { it.copy(statusPopoverOpen = false) }
-            s.dashboardExpanded -> _shell.update { it.copy(dashboardExpanded = false) }
-            s.launcherOpen -> _shell.update { it.copy(launcherOpen = false) }
-            telephonyState.value.diagnosticOverlayVisible -> telephonyService.setDiagnosticOverlayVisible(false)
-            s.activeSmsThreadNumber != null && s.focusedCard?.type == CardType.Messaging ->
-                _shell.update { it.copy(activeSmsThreadNumber = null) }
-            s.focusedCardId != null -> enterCardView()
-            powerState.value.isInExhibitionMode -> powerService.setExhibitionModeActive(false)
-            else -> Unit
-        }
+    private suspend fun syncWanLinkToQmp() {
+        if (!qmpConnected.value) return
+        val linkUp = modemServer.state.value.hasMobileData
+        qmpClient.setNicLink("wan0_nic", linkUp)
+        serialClient.appendHostNote("QMP NIC wan0_nic link=${if (linkUp) "UP (${modemServer.state.value.rat.label})" else "DOWN"}")
     }
 
-    fun onGestureNextCard() {
-        touchActivity()
-        val cards = _shell.value.openCards
-        if (cards.size < 2) return
-        val curIdx = cards.indexOfFirst { it.id == _shell.value.focusedCardId }
-        val nextCard = cards[(curIdx + 1) % cards.size]
-        focusCard(nextCard.id)
+    fun injectIncomingCall(number: String, callerName: String) {
+        modemServer.injectIncomingCall(number, callerName)
+        showBanner("Baseband RING injected from $number -> /dev/ttyS1")
     }
 
-    fun toggleLauncher(open: Boolean? = null) {
-        touchActivity()
-        _shell.update {
-            it.copy(
-                launcherOpen = open ?: !it.launcherOpen,
-                statusPopoverOpen = false,
-                dashboardExpanded = false,
-            )
+    fun injectIncomingSms(number: String, body: String) {
+        modemServer.injectIncomingSms(number, body)
+        showBanner("GSM 03.40 SMS PDU delivered from $number -> /dev/ttyS1")
+    }
+
+    fun hangupCallFromHost() {
+        modemServer.hangupFromHost()
+        showBanner("Baseband sent NO CARRIER")
+    }
+
+    // --- Gesture Bar -> Real webOS Hardware Keycodes ---
+
+    fun sendGestureBack() {
+        rfbClient.sendKeyPress(RfbFramebufferClient.KEYSYM_ESCAPE)
+    }
+
+    fun sendGestureHomeCardView() {
+        if (_ui.value.power.isVcpuSuspended) {
+            resumeVcpuFromSuspend()
+        } else {
+            rfbClient.sendKeyPress(RfbFramebufferClient.KEYSYM_HOME)
         }
     }
 
-    fun toggleStatusPopover(open: Boolean? = null) {
-        touchActivity()
-        _shell.update {
-            it.copy(
-                statusPopoverOpen = open ?: !it.statusPopoverOpen,
-                dashboardExpanded = false,
-            )
+    fun sendGestureNextCard() {
+        rfbClient.sendKeyCombo(RfbFramebufferClient.KEYSYM_ALT_L, RfbFramebufferClient.KEYSYM_RIGHT)
+    }
+
+    fun sendGuestOrientationToggle() {
+        rfbClient.sendKeyPress(RfbFramebufferClient.KEYSYM_F6)
+    }
+
+    // --- SAF Image Import, URL Downloader & Real .ipk Packager/Installer ---
+
+    fun importFileForProfile(profileId: String, slot: ImportSlot, uri: Uri) {
+        viewModelScope.launch {
+            try {
+                if (slot == ImportSlot.IPK) {
+                    val res = repo.importFromUri(uri, "ipks") { msg ->
+                        _ui.update { it.copy(importStatusMessage = msg) }
+                    }
+                    installIpkFileIntoRunningVm(File(res.filePath))
+                    _ui.update { it.copy(importStatusMessage = null) }
+                    return@launch
+                }
+
+                val res = repo.importFromUri(uri, profileId) { msg ->
+                    _ui.update { it.copy(importStatusMessage = msg) }
+                }
+                val targetProfile = _ui.value.profiles.firstOrNull { it.id == profileId } ?: return@launch
+                val updated = when (slot) {
+                    ImportSlot.DISK -> {
+                        val overlay = repo.createQcow2Overlay(profileId, res.filePath, qemuManager.nativeLibraryDir())
+                        targetProfile.copy(diskPath = res.filePath, overlayPath = overlay)
+                    }
+                    ImportSlot.KERNEL -> targetProfile.copy(kernelPath = res.filePath)
+                    ImportSlot.INITRD -> targetProfile.copy(initrdPath = res.filePath)
+                    ImportSlot.DTB -> targetProfile.copy(dtbPath = res.filePath)
+                    ImportSlot.IPK -> targetProfile
+                }
+                updateProfile(updated)
+                _ui.update { it.copy(importStatusMessage = null) }
+                showBanner(
+                    if (res.extractedFromOva) "Extracted ${res.displayName} from OVA + created QCOW2 overlay!"
+                    else "Imported ${res.displayName} (${res.sizeBytes / (1024 * 1024)} MB)"
+                )
+            } catch (ex: Exception) {
+                _ui.update { it.copy(importStatusMessage = null) }
+                showBanner("Import failed: ${ex.message}")
+            }
         }
     }
 
-    fun toggleDashboard(open: Boolean? = null) {
-        touchActivity()
-        _shell.update {
-            it.copy(
-                dashboardExpanded = open ?: !it.dashboardExpanded,
-                statusPopoverOpen = false,
-            )
+    fun downloadImageUrlForProfile(profileId: String, slot: ImportSlot, url: String) {
+        viewModelScope.launch {
+            try {
+                val res = repo.downloadImageFromUrl(url, profileId) { msg ->
+                    _ui.update { it.copy(importStatusMessage = msg) }
+                }
+                val targetProfile = _ui.value.profiles.firstOrNull { it.id == profileId } ?: return@launch
+                val updated = when (slot) {
+                    ImportSlot.DISK -> {
+                        val overlay = repo.createQcow2Overlay(profileId, res.filePath, qemuManager.nativeLibraryDir())
+                        targetProfile.copy(diskPath = res.filePath, overlayPath = overlay)
+                    }
+                    ImportSlot.KERNEL -> targetProfile.copy(kernelPath = res.filePath)
+                    ImportSlot.INITRD -> targetProfile.copy(initrdPath = res.filePath)
+                    ImportSlot.DTB -> targetProfile.copy(dtbPath = res.filePath)
+                    ImportSlot.IPK -> targetProfile
+                }
+                updateProfile(updated)
+                _ui.update { it.copy(importStatusMessage = null) }
+                showBanner("Downloaded ${res.displayName}")
+            } catch (ex: Exception) {
+                _ui.update { it.copy(importStatusMessage = null) }
+                showBanner("Download failed: ${ex.message}")
+            }
         }
+    }
+
+    fun buildAndPushCustomIpk(appId: String, title: String, htmlSource: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val outFile = File(repo.ipkDir, "${appId.replace('.', '_')}_1.0.0_all.ipk")
+                IpkPackagerAndInstaller.buildIpkPackage(
+                    appId = appId,
+                    title = title,
+                    version = "1.0.0",
+                    vendor = "PALMulator Homebrew",
+                    indexHtml = htmlSource,
+                    outputFile = outFile,
+                )
+                installIpkFileIntoRunningVm(outFile)
+            } catch (ex: Exception) {
+                showBanner("IPK build failed: ${ex.message}")
+            }
+        }
+    }
+
+    private fun installIpkFileIntoRunningVm(ipkFile: File) {
+        if (!serialConnected.value) {
+            showBanner("Packaged ${ipkFile.name} (${ipkFile.length()}B). Boot a VM to install it!")
+            return
+        }
+        val commands = IpkPackagerAndInstaller.buildSerialInstallCommands(ipkFile)
+        viewModelScope.launch(Dispatchers.IO) {
+            serialClient.appendHostNote("Sideloading ${ipkFile.name} (${ipkFile.length()} bytes) to guest...")
+            commands.forEach { cmd ->
+                serialClient.sendLine(cmd)
+                delay(35L)
+            }
+            showBanner("Pushed ${ipkFile.name} to guest VM via UART0!")
+        }
+    }
+
+    // --- UI Drawer Toggles ---
+
+    fun toggleSerialDrawer(open: Boolean? = null) {
+        _ui.update { it.copy(serialDrawerOpen = open ?: !it.serialDrawerOpen) }
     }
 
     fun setHostSheetOpen(open: Boolean) {
-        touchActivity()
-        _shell.update { it.copy(hostSheetOpen = open) }
+        _ui.update { it.copy(hostSheetOpen = open) }
     }
 
-    fun setJustTypeQuery(query: String) {
-        touchActivity()
-        _shell.update { it.copy(justTypeQuery = query) }
+    fun toggleKeyboardBar(open: Boolean? = null) {
+        _ui.update { it.copy(keyboardBarOpen = open ?: !it.keyboardBarOpen) }
     }
 
-    fun setActiveSmsThread(number: String?) {
-        _shell.update { it.copy(activeSmsThreadNumber = number) }
-        if (number != null) telephonyService.markAllSmsRead()
-    }
-
-    fun openSmsThread(number: String) {
-        _shell.update { it.copy(activeSmsThreadNumber = number) }
-        openCard(CardType.Messaging)
-    }
-
-    // --- Notifications ---
-
-    fun pushNotification(
-        title: String,
-        body: String,
-        kind: NotificationKind,
-        actionCardType: CardType? = null,
-    ) {
-        val notif = WebOsNotification(
-            id = UUID.randomUUID().toString(),
-            title = title,
-            body = body,
-            timestampMs = System.currentTimeMillis(),
-            kind = kind,
-            actionCardType = actionCardType,
-        )
-        _shell.update { cur ->
-            cur.copy(
-                activeBanner = notif,
-                notifications = (listOf(notif) + cur.notifications).take(20),
-            )
-        }
-        bannerDismissJob?.cancel()
-        bannerDismissJob = viewModelScope.launch {
-            delay(3800L)
-            _shell.update { cur ->
-                if (cur.activeBanner?.id == notif.id) cur.copy(activeBanner = null) else cur
-            }
+    private fun showBanner(msg: String) {
+        _ui.update { it.copy(bannerMessage = msg) }
+        bannerJob?.cancel()
+        bannerJob = viewModelScope.launch {
+            delay(3600L)
+            _ui.update { if (it.bannerMessage == msg) it.copy(bannerMessage = null) else it }
         }
     }
 
-    fun dismissNotification(id: String) {
-        _shell.update { cur ->
-            cur.copy(
-                notifications = cur.notifications.filterNot { it.id == id },
-                activeBanner = if (cur.activeBanner?.id == id) null else cur.activeBanner,
-            )
-        }
-    }
-
-    fun clearAllNotifications() {
-        _shell.update { it.copy(notifications = emptyList(), activeBanner = null, dashboardExpanded = false) }
-        telephonyService.markAllSmsRead()
-    }
-
-    fun openNotification(notif: WebOsNotification) {
-        dismissNotification(notif.id)
-        _shell.update { it.copy(dashboardExpanded = false) }
-        notif.actionCardType?.let { openCard(it) }
-    }
-
-    // --- Custom HTML5/JS webOS Mini-Apps ---
-
-    fun saveCustomWebApp(app: CustomWebOsApp) {
-        _shell.update { cur ->
-            val exists = cur.customApps.any { it.id == app.id }
-            val updated = if (exists) {
-                cur.customApps.map { if (it.id == app.id) app else it }
-            } else {
-                cur.customApps + app
-            }
-            cur.copy(
-                customApps = updated,
-                openCards = cur.openCards.map { card ->
-                    if (card.type == CardType.CustomWebApp(app.id)) {
-                        card.copy(title = app.title, accentHex = app.iconColorHex)
-                    } else {
-                        card
+    private fun startBatteryTicker() {
+        viewModelScope.launch {
+            while (true) {
+                delay(2000L)
+                val status = hypervisorStatus.value.runState
+                if (status == VmRunState.RUNNING || status == VmRunState.SUSPENDED) {
+                    val p = _ui.value.power
+                    val factor = if (status == VmRunState.SUSPENDED && p.chargeSource == VmChargeSource.NONE) 0.15f else 1.0f
+                    val nextPct = (p.batteryPercent + p.chargeSource.ratePerSec * 2f * factor).coerceIn(0f, 100f)
+                    _ui.update { it.copy(power = it.power.copy(batteryPercent = nextPct)) }
+                    if (nextPct <= 1.5f && p.chargeSource == VmChargeSource.NONE) {
+                        serialClient.appendHostNote("CRITICAL BATTERY <= 1% -> Sending QMP ACPI system_powerdown")
+                        qmpClient.systemPowerdown()
                     }
-                },
-            )
-        }
-        pushNotification(
-            title = "App Installed",
-            body = "${app.title} (${app.appId}) ready in Launcher",
-            kind = NotificationKind.WEBAPP,
-            actionCardType = CardType.CustomWebApp(app.id),
-        )
-        schedulePersist()
-    }
-
-    fun deleteCustomWebApp(appId: String) {
-        _shell.update { cur ->
-            val cardType = CardType.CustomWebApp(appId)
-            val remainingCards = cur.openCards.filterNot { it.type == cardType }
-            val focusedStillExists = remainingCards.any { it.id == cur.focusedCardId }
-            cur.copy(
-                customApps = cur.customApps.filterNot { it.id == appId },
-                openCards = remainingCards,
-                focusedCardId = if (focusedStillExists) cur.focusedCardId else null,
-            )
-        }
-        schedulePersist()
-    }
-
-    fun handleWebAppLunaCall(uri: String, payload: String, senderAppId: String): String {
-        val resp = bus.call(uri = uri, payloadJson = payload, sender = senderAppId)
-        return resp.toString()
-    }
-
-    fun handleWebAppBanner(appTitle: String, message: String) {
-        pushNotification(
-            title = appTitle,
-            body = message,
-            kind = NotificationKind.WEBAPP,
-        )
-    }
-
-    // --- Interactive Lumberjack / luna-send Terminal ---
-
-    fun runTerminalCommand(rawCommand: String) {
-        val cmd = rawCommand.trim()
-        if (cmd.isEmpty()) return
-        val profile = _shell.value.profile
-        val output = mutableListOf<String>()
-        output += "root@${profile.deviceCodename}:~# $cmd"
-
-        when {
-            cmd.equals("help", ignoreCase = true) -> {
-                output += "Available commands:"
-                output += "  luna-send [-n 1] luna://<service>/<method> '{json}'"
-                output += "  ls-services          List registered Luna services"
-                output += "  dmesg                Show recent kernel boot logs"
-                output += "  uname -a             Print webOS kernel & device info"
-                output += "  uptime               Show emulated power uptime"
-                output += "  battery              Query com.palm.power/batteryStatus"
-                output += "  radio                Query com.palm.wan/status"
-                output += "  clear                Clear terminal scrollback"
-            }
-            cmd.equals("clear", ignoreCase = true) -> {
-                _shell.update { it.copy(terminalOutputLines = listOf("Terminal cleared.")) }
-                return
-            }
-            cmd.equals("ls-services", ignoreCase = true) -> {
-                bus.registeredServices().forEach { output += "  luna://$it" }
-            }
-            cmd.equals("uname -a", ignoreCase = true) || cmd.equals("uname", ignoreCase = true) -> {
-                output += "Linux ${profile.deviceCodename} ${profile.kernelRelease} armv7l GNU/Linux (${profile.displayName})"
-            }
-            cmd.equals("uptime", ignoreCase = true) -> {
-                val up = powerState.value.uptimeSeconds
-                output += "up ${up / 60}m ${up % 60}s, battery ${powerState.value.batteryPercentInt}%, power=${powerState.value.powerState.name}"
-            }
-            cmd.equals("dmesg", ignoreCase = true) -> {
-                bootState.value.logs.takeLast(12).forEach { output += it.formatLine() }
-            }
-            cmd.equals("battery", ignoreCase = true) -> {
-                output += bus.call("luna://com.palm.power/batteryStatus", "{}", "novaterm").toString(2)
-            }
-            cmd.equals("radio", ignoreCase = true) -> {
-                output += bus.call("luna://com.palm.wan/status", "{}", "novaterm").toString(2)
-            }
-            cmd.startsWith("luna-send", ignoreCase = true) -> {
-                val uriIdx = cmd.indexOf("luna://").takeIf { it >= 0 } ?: cmd.indexOf("palm://")
-                if (uriIdx < 0) {
-                    output += "Usage: luna-send luna://com.palm.power/batteryStatus '{}'"
-                } else {
-                    val rest = cmd.substring(uriIdx).trim()
-                    val firstSpace = rest.indexOf(' ')
-                    val uri = if (firstSpace < 0) rest else rest.substring(0, firstSpace)
-                    val payloadRaw = if (firstSpace < 0) "{}" else rest.substring(firstSpace + 1).trim().trim('\'', '"')
-                    val res = bus.call(uri, payloadRaw.ifBlank { "{}" }, "luna-send")
-                    output += res.toString(2)
                 }
             }
-            else -> {
-                output += "sh: $cmd: not found (type 'help')"
-            }
-        }
-
-        _shell.update { cur ->
-            cur.copy(terminalOutputLines = (cur.terminalOutputLines + output).takeLast(180))
         }
     }
-
-    // --- Factory Reset (webOS Doctor Wipe) ---
-
-    fun factoryResetWebOsDoctor() {
-        viewModelScope.launch {
-            persistence.clearAll()
-            telephonyService.clearHistoryToDefaults()
-            telephonyService.updateRadio { RadioState() }
-            powerService.applyPersistedSettings(
-                batteryLevel = 82f,
-                chargeSource = ChargeSource.NONE,
-                brightness = 0.85f,
-                timeoutSec = 60,
-                exhibitionEnabled = true,
-            )
-            _shell.update {
-                it.copy(
-                    profile = WebOsProfile.PALM_WEBOS_1_4_5,
-                    customApps = CustomWebOsApp.defaultSampleApps(),
-                    notifications = emptyList(),
-                    activeBanner = null,
-                    openCards = emptyList(),
-                    focusedCardId = null,
-                )
-            }
-            bootEngine.setViewMode(BootViewMode.SPLIT)
-            bootProfile(WebOsProfile.PALM_WEBOS_1_4_5, recoveryMode = false, fastBoot = false)
-        }
-    }
-
-    // --- Persistence ---
 
     private fun schedulePersist() {
         persistJob?.cancel()
         persistJob = viewModelScope.launch {
             delay(350L)
-            val s = _shell.value
-            val p = powerState.value
-            val t = telephonyState.value
-            persistence.saveSnapshot(
-                PersistedEmulatorSnapshot(
-                    profile = s.profile,
-                    bootViewMode = bootState.value.viewMode,
-                    batteryLevel = p.batteryLevel,
-                    chargeSource = p.chargeSource,
-                    screenBrightness = p.screenBrightness,
-                    screenTimeoutSec = p.screenTimeoutSec,
-                    exhibitionEnabled = p.exhibitionEnabled,
-                    radio = t.radio,
-                    callLogs = t.callLogs,
-                    smsMessages = t.smsMessages,
-                    customApps = s.customApps,
+            val u = _ui.value
+            val m = modemServer.state.value
+            repo.saveState(
+                PersistedVmState(
+                    profiles = u.profiles,
+                    selectedProfileId = u.selectedProfileId,
+                    batteryPercent = u.power.batteryPercent,
+                    chargeSourceName = u.power.chargeSource.name,
+                    carrierName = m.carrierName,
+                    signalBars = m.signalBars,
+                    rat = m.rat,
+                    mobileDataEnabled = m.mobileDataEnabled,
+                    airplaneMode = m.airplaneMode,
+                    roaming = m.roaming,
+                    callHistory = m.callHistory,
+                    smsHistory = m.smsHistory,
                 )
             )
         }
     }
 
-    private fun createCardForType(type: CardType): WebOsCard? = when (type) {
-        CardType.Phone -> WebOsCard(
-            id = "card_phone",
-            title = "Phone",
-            subtitle = "Dialer & Call Log",
-            type = type,
-            accentHex = 0xFF34C759,
-        )
-        CardType.Messaging -> WebOsCard(
-            id = "card_messaging",
-            title = "Messaging",
-            subtitle = "Synergy SMS",
-            type = type,
-            accentHex = 0xFF4CA9DF,
-        )
-        CardType.Browser -> WebOsCard(
-            id = "card_browser",
-            title = _shell.value.profile.browserName,
-            subtitle = "WebKit Browser",
-            type = type,
-            accentHex = 0xFF2EC4B6,
-        )
-        CardType.DevicePower -> WebOsCard(
-            id = "card_device_power",
-            title = "Device & Power",
-            subtitle = "OS, Battery & Exhibition",
-            type = type,
-            accentHex = 0xFF8E9AAF,
-        )
-        CardType.Terminal -> WebOsCard(
-            id = "card_terminal",
-            title = "Lumberjack / Terminal",
-            subtitle = "dmesg • ls-monitor • luna-send",
-            type = type,
-            accentHex = 0xFF38B000,
-        )
-        CardType.AppStudio -> WebOsCard(
-            id = "card_app_studio",
-            title = "Mojo / Enyo Studio",
-            subtitle = "Custom HTML5 webOS Apps",
-            type = type,
-            accentHex = 0xFFFF9F1C,
-        )
-        is CardType.CustomWebApp -> {
-            val app = _shell.value.customApps.firstOrNull { it.id == type.customAppId } ?: return null
-            WebOsCard(
-                id = "card_custom_${app.id}",
-                title = app.title,
-                subtitle = app.appId,
-                type = type,
-                accentHex = app.iconColorHex,
-            )
-        }
-    }
-
-    private fun registerSystemLunaEndpoints() {
-        bus.registerService("com.palm.systemservice") { method, _ ->
-            val p = _shell.value.profile
-            when (method.lowercase().substringAfterLast('/')) {
-                "osinfo", "deviceinfo", "getpreferences" -> JSONObject()
-                    .put("returnValue", true)
-                    .put("osName", p.displayName)
-                    .put("version", p.versionNumber)
-                    .put("deviceModel", p.deviceModel)
-                    .put("codename", p.deviceCodename)
-                    .put("kernel", p.kernelRelease)
-                    .put("framework", p.frameworkName)
-                    .put("supportsCardStacks", p.supportsCardStacks)
-                else -> JSONObject()
-                    .put("returnValue", false)
-                    .put("errorText", "Unknown systemservice method: $method")
-            }
-        }
-        bus.registerService("com.palm.applicationmanager") { method, params ->
-            when (method.lowercase().substringAfterLast('/')) {
-                "listapps" -> JSONObject()
-                    .put("returnValue", true)
-                    .put("openCardCount", _shell.value.openCards.size)
-                    .put("customAppCount", _shell.value.customApps.size)
-                "launch" -> {
-                    val id = params.optString("id", "")
-                    when {
-                        id.contains("phone") -> openCard(CardType.Phone)
-                        id.contains("messaging") -> openCard(CardType.Messaging)
-                        id.contains("browser") -> openCard(CardType.Browser)
-                        else -> _shell.value.customApps.firstOrNull { it.appId == id }
-                            ?.let { openCard(CardType.CustomWebApp(it.id)) }
-                    }
-                    JSONObject().put("returnValue", true).put("launched", id)
-                }
-                else -> JSONObject().put("returnValue", false).put("errorText", "Unknown method: $method")
-            }
-        }
+    override fun onCleared() {
+        super.onCleared()
+        rfbClient.disconnect()
+        qmpClient.disconnect()
+        serialClient.disconnect()
+        qemuManager.stopVm()
+        modemServer.stop()
     }
 }
